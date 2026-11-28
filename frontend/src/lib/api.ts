@@ -1,6 +1,11 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+const API_URL = configuredApiUrl || (process.env.NODE_ENV === "development" ? "http://localhost:5000/api" : "");
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (!API_URL) {
+    throw new Error("NEXT_PUBLIC_API_URL is not configured. Set it to the backend's public URL ending in /api.");
+  }
+
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
@@ -13,7 +18,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     });
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error("Unable to reach the QuizMaster API. Start the backend and check its MongoDB configuration.");
+      throw new Error("Unable to reach the QuizMaster API. Check NEXT_PUBLIC_API_URL and confirm the backend is running.");
     }
     throw error;
   }

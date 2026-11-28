@@ -28,7 +28,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         && (error.message === "Please sign in to continue." || error.message.includes("session has expired"));
       setServiceError(expectedAuthError
         ? ""
-        : "Quiz API unavailable. Configure backend/.env with your MongoDB URI, then start the backend.");
+        : "Quiz API unavailable. Confirm the backend is running and NEXT_PUBLIC_API_URL points to its public API URL.");
       setUser(null);
     } finally {
       setLoading(false);

@@ -82,6 +82,8 @@ Create `frontend/.env.local` from `frontend/.env.example`:
 NEXT_PUBLIC_API_URL=http://localhost:5000/api
 ```
 
+For a deployed frontend, set `NEXT_PUBLIC_API_URL` in the frontend host to the backend's public URL ending in `/api` (not `localhost`) and rebuild or redeploy the frontend. Set the backend's `CLIENT_URL` to the frontend's public origin.
+
 Use a unique, long random JWT secret in each environment. The backend validates required environment variables at startup. No database connection is claimed until the server successfully connects using your URI.
 
 ## Seed the starter quizzes
