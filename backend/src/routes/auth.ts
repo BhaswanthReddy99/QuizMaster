@@ -19,14 +19,18 @@ const loginSchema = z.object({
   password: z.string().min(1, "Enter your password."),
 });
 
+const sessionCookieOptions = {
+  httpOnly: true,
+  secure: env.NODE_ENV === "production",
+  sameSite: env.NODE_ENV === "production" ? "none" as const : "lax" as const,
+  path: "/",
+};
+
 function setSessionCookie(res: Response, userId: string): void {
   const token = jwt.sign({ sub: userId }, env.JWT_SECRET, { expiresIn: "7d" });
   res.cookie("quizmaster_token", token, {
-    httpOnly: true,
-    secure: env.NODE_ENV === "production",
-    sameSite: "lax",
+    ...sessionCookieOptions,
     maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: "/",
   });
 }
 
@@ -61,7 +65,7 @@ router.post("/login", async (req, res, next) => {
 });
 
 router.post("/logout", (_req, res) => {
-  res.clearCookie("quizmaster_token", { httpOnly: true, sameSite: "lax", secure: env.NODE_ENV === "production", path: "/" });
+  res.clearCookie("quizmaster_token", sessionCookieOptions);
   res.json({ message: "Signed out successfully." });
 });
 
