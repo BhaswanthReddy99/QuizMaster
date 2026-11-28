@@ -5,7 +5,18 @@ import { ProtectedPage } from "@/components/ProtectedPage";
 import { QuizCard } from "@/components/QuizCard";
 import { api, type QuizSummary } from "@/lib/api";
 
-const categories = ["All topics", "JavaScript", "TypeScript", "React.js", "Node.js", "MongoDB", "General Knowledge"];
+const categories = [
+  "All topics",
+  "HTML5",
+  "CSS3",
+  "JavaScript",
+  "XML/JSON",
+  "AJAX/Fetch",
+  "HTTP/REST",
+  "Responsive Web Design",
+  "Web Accessibility",
+  "Web Security",
+];
 
 function QuizList() {
   const [quizzes, setQuizzes] = useState<QuizSummary[]>([]);

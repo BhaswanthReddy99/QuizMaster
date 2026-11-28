@@ -3,12 +3,15 @@ import { ArrowUpRight, Clock3, Layers3 } from "lucide-react";
 import type { QuizSummary } from "@/lib/api";
 
 const categoryColors: Record<string, string> = {
+  HTML5: "amber",
+  CSS3: "blue",
   JavaScript: "amber",
-  TypeScript: "blue",
-  "React.js": "cyan",
-  "Node.js": "green",
-  MongoDB: "purple",
-  "General Knowledge": "rose",
+  "XML/JSON": "green",
+  "AJAX/Fetch": "purple",
+  "HTTP/REST": "rose",
+  "Responsive Web Design": "cyan",
+  "Web Accessibility": "blue",
+  "Web Security": "green",
 };
 
 export function QuizCard({ quiz }: { quiz: QuizSummary }) {

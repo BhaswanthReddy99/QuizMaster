@@ -5,12 +5,15 @@ import { ArrowRight, BarChart3, BookOpen, CheckCircle2, GraduationCap, Sparkles,
 import { useAuth } from "@/context/AuthContext";
 
 const categories = [
-  ["JavaScript", "Build confidence with the language of the web.", "amber"],
-  ["TypeScript", "Write safer, more predictable applications.", "blue"],
-  ["React.js", "Practice components, state, and hooks.", "cyan"],
-  ["Node.js", "Explore server-side JavaScript fundamentals.", "green"],
-  ["MongoDB", "Learn document databases and data modeling.", "purple"],
-  ["General Knowledge", "Take a break with a little bit of everything.", "rose"],
+  ["HTML5", "Build semantic pages with modern HTML.", "amber"],
+  ["CSS3", "Style layouts and responsive web interfaces.", "blue"],
+  ["JavaScript", "Make web pages interactive with JavaScript.", "cyan"],
+  ["XML/JSON", "Represent and exchange structured web data.", "green"],
+  ["AJAX/Fetch", "Load data asynchronously from web services.", "purple"],
+  ["HTTP/REST", "Understand web requests and API design.", "rose"],
+  ["Responsive Web Design", "Adapt layouts to screens and devices.", "amber"],
+  ["Web Accessibility", "Create inclusive experiences for every user.", "blue"],
+  ["Web Security", "Practice the fundamentals of safer web apps.", "cyan"],
 ];
 
 export default function HomePage() {

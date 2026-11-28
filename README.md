@@ -8,7 +8,7 @@ QuizMaster is a full-stack quiz practice application built as a college mini-pro
 - Signup, login, logout, and session restoration using HTTP-only JWT cookies.
 - Hashed passwords, Zod request validation, auth rate limiting, Helmet, and credentialed CORS.
 - Personal dashboard with database-backed quiz statistics and recent attempts.
-- Six seeded learning categories with Easy, Medium, and Hard quizzes (18 quizzes, 10 questions each).
+- Nine Advanced Web Technology categories, with one 10-question quiz per topic.
 - Timed quiz runs with previous/next navigation, unanswered questions, and automatic timeout submission.
 - Server-side score calculation; quiz answers are not returned before submission.
 - Saved attempts, answer explanations, private quiz history, and profile username updates.
@@ -94,7 +94,7 @@ With the backend environment configured and MongoDB reachable:
 npm run seed
 ```
 
-The seed is repeatable and upserts 18 quizzes (three difficulties for each of the six categories), storing questions in the `questions` collection. It does not remove existing users or quiz attempts.
+The seed is repeatable and upserts one quiz for each of nine topics (90 questions total) in the `questions` collection. It deactivates the previous built-in starter quizzes but does not remove users or quiz attempts.
 
 ## Run locally
 

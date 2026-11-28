@@ -1,7 +1,7 @@
-import { connectDatabase } from "./config/db";
-import { Quiz } from "./models/Quiz";
-import { Question } from "./models/Question";
 import mongoose from "mongoose";
+import { connectDatabase } from "./config/db";
+import { Question } from "./models/Question";
+import { Quiz } from "./models/Quiz";
 
 type QuestionSeed = {
   questionText: string;
@@ -10,117 +10,205 @@ type QuestionSeed = {
   explanation: string;
 };
 
-const categoryQuestions: Record<string, QuestionSeed[]> = {
-  JavaScript: [
-    { questionText: "Which keyword declares a block-scoped variable that can be reassigned?", options: ["const", "let", "static", "final"], correctAnswer: 1, explanation: "let declares a block-scoped binding that can be reassigned." },
-    { questionText: "What does `typeof null` return in JavaScript?", options: ["null", "undefined", "object", "number"], correctAnswer: 2, explanation: "This is a longstanding JavaScript behavior: typeof null is object." },
-    { questionText: "Which array method creates a new array by transforming each element?", options: ["filter()", "forEach()", "map()", "find()"], correctAnswer: 2, explanation: "map() returns a new array containing each callback result." },
-    { questionText: "What is the result of `2 + '2'`?", options: ["4", "22", "NaN", "TypeError"], correctAnswer: 1, explanation: "When one operand is a string, + performs string concatenation." },
-    { questionText: "Which value represents an intentionally absent object property value?", options: ["void", "undefined", "null", "NaN"], correctAnswer: 2, explanation: "null is commonly used to represent an intentional absence of value." },
-    { questionText: "Which syntax creates an arrow function?", options: ["function => {}", "() => {}", "-> {}", "=> function()"], correctAnswer: 1, explanation: "Arrow functions use the => token after their parameter list." },
-    { questionText: "Which Promise method runs when a promise is fulfilled or rejected?", options: ["catch()", "finally()", "then()", "resolve()"], correctAnswer: 1, explanation: "finally() runs after settlement regardless of the outcome." },
-    { questionText: "Which operator checks value and type equality?", options: ["==", "===", "=", "!==="], correctAnswer: 1, explanation: "The strict equality operator === does not coerce operand types." },
-    { questionText: "What does `Array.isArray([])` return?", options: ["true", "false", "undefined", "[]"], correctAnswer: 0, explanation: "Array.isArray checks whether a value is an array." },
-    { questionText: "Which keyword is used to pause an async function until a promise settles?", options: ["defer", "wait", "await", "yield"], correctAnswer: 2, explanation: "await pauses the async function and unwraps the settled promise value." },
-  ],
-  TypeScript: [
-    { questionText: "What does TypeScript add to JavaScript?", options: ["Static type checking", "A new browser engine", "A database", "CSS modules"], correctAnswer: 0, explanation: "TypeScript adds a type system that checks code before runtime." },
-    { questionText: "Which type describes a value that may be a string or a number?", options: ["string & number", "string | number", "string, number", "Either<string, number>"], correctAnswer: 1, explanation: "The | operator creates a union type." },
-    { questionText: "Which modifier makes a class property accessible only within its class?", options: ["public", "protected", "private", "static"], correctAnswer: 2, explanation: "private limits access to the declaring class." },
-    { questionText: "What is the usual TypeScript compiler configuration filename?", options: ["tsconfig.json", "typescript.config", "ts.json", "config.ts"], correctAnswer: 0, explanation: "The TypeScript compiler reads project settings from tsconfig.json." },
-    { questionText: "Which keyword defines a type alias?", options: ["type", "alias", "typedef", "shape"], correctAnswer: 0, explanation: "The type keyword declares a type alias." },
-    { questionText: "What does `unknown` require before a value can be used as a string?", options: ["No checks", "A type guard or assertion", "A cast to any", "A runtime import"], correctAnswer: 1, explanation: "unknown is safe: narrow or assert the type before using it." },
-    { questionText: "Which syntax marks an optional interface property?", options: ["name!", "name?", "optional name", "name*"], correctAnswer: 1, explanation: "A question mark makes a property optional." },
-    { questionText: "What is the return type of a function that never completes normally?", options: ["void", "null", "never", "unknown"], correctAnswer: 2, explanation: "never represents values that never occur, such as a thrown function result." },
-    { questionText: "Which generic syntax declares a type parameter named T?", options: ["[T]", "<T>", "(T)", "{T}"], correctAnswer: 1, explanation: "Generic parameters are declared in angle brackets, such as <T>." },
-    { questionText: "What does `strict: true` enable in tsconfig?", options: ["Strict type-checking options", "Minification", "Runtime type checks", "Source maps only"], correctAnswer: 0, explanation: "strict enables a family of stricter compile-time checks." },
-  ],
-  "React.js": [
-    { questionText: "Which hook stores local component state?", options: ["useEffect", "useMemo", "useState", "useRef"], correctAnswer: 2, explanation: "useState adds state to a function component." },
-    { questionText: "Why should list elements have a stable key?", options: ["To style them", "To help React identify items between renders", "To make them clickable", "To prevent all rerenders"], correctAnswer: 1, explanation: "Keys let React match list items as the list changes." },
-    { questionText: "Which hook is intended for synchronizing with external systems?", options: ["useEffect", "useState", "useId", "useContext"], correctAnswer: 0, explanation: "useEffect runs synchronization logic after rendering." },
-    { questionText: "What should a React component return?", options: ["A DOM node directly", "A React element or null", "Only a string", "A promise in every case"], correctAnswer: 1, explanation: "Components return React elements (or null) to describe UI." },
-    { questionText: "How are props best described?", options: ["Mutable global state", "Inputs passed from a parent", "A browser event", "CSS variables"], correctAnswer: 1, explanation: "Props are read-only inputs provided by a parent component." },
-    { questionText: "Which hook reads a value from React context?", options: ["useReducer", "useContext", "useCallback", "useLayoutEffect"], correctAnswer: 1, explanation: "useContext subscribes a component to a context value." },
-    { questionText: "What is a controlled input?", options: ["One whose value is driven by React state", "An input with disabled CSS", "An input with no label", "A server-only input"], correctAnswer: 0, explanation: "A controlled input gets its value from state and updates via an event handler." },
-    { questionText: "When does an effect cleanup function run?", options: ["Only before the first render", "Before rerunning the effect and on unmount", "Only after a click", "Never"], correctAnswer: 1, explanation: "Cleanup runs before the next effect and when the component unmounts." },
-    { questionText: "What does lifting state up mean?", options: ["Moving shared state to a common ancestor", "Putting state in CSS", "Saving state to a database", "Creating more component files"], correctAnswer: 0, explanation: "A common parent can coordinate state shared by multiple children." },
-    { questionText: "Which syntax is commonly used to embed JavaScript expressions in JSX?", options: ["`${}`", "{{ }}", "{ }", "<% %>"], correctAnswer: 2, explanation: "JSX uses curly braces to include JavaScript expressions." },
-  ],
-  "Node.js": [
-    { questionText: "What is Node.js?", options: ["A JavaScript runtime", "A database language", "A CSS framework", "A web browser"], correctAnswer: 0, explanation: "Node.js runs JavaScript outside the browser using the V8 engine." },
-    { questionText: "Which built-in module provides file system operations?", options: ["http", "path", "fs", "events"], correctAnswer: 2, explanation: "The fs module provides file system APIs." },
-    { questionText: "What does npm primarily manage?", options: ["Node packages and scripts", "Browser tabs", "Database schemas", "CSS colors"], correctAnswer: 0, explanation: "npm installs packages and runs project scripts." },
-    { questionText: "What is the purpose of package.json?", options: ["Store project metadata and dependencies", "Store user passwords", "Configure a router", "Replace JavaScript files"], correctAnswer: 0, explanation: "package.json describes a Node project, including dependencies and scripts." },
-    { questionText: "Which object commonly represents the current process?", options: ["globalThis", "process", "runtime", "module"], correctAnswer: 1, explanation: "Node exposes process for information and control of the current process." },
-    { questionText: "What does non-blocking I/O help Node handle efficiently?", options: ["Many concurrent I/O operations", "Only CPU-heavy tasks", "CSS rendering", "Static typing"], correctAnswer: 0, explanation: "The event loop can continue while asynchronous I/O is pending." },
-    { questionText: "Which module is commonly used to create an HTTP server?", options: ["http", "crypto", "os", "assert"], correctAnswer: 0, explanation: "Node's built-in http module can create HTTP servers." },
-    { questionText: "What does `process.env` contain?", options: ["Environment variables", "HTTP responses", "Installed modules", "Current database rows"], correctAnswer: 0, explanation: "Environment variables are exposed as strings through process.env." },
-    { questionText: "What is middleware in Express?", options: ["A function in the request-response pipeline", "A database index", "A Node version", "A template file"], correctAnswer: 0, explanation: "Middleware can inspect or modify requests and responses before continuing." },
-    { questionText: "Which command typically installs dependencies from package.json?", options: ["npm start", "npm install", "node package.json", "npm compile"], correctAnswer: 1, explanation: "npm install resolves and installs project dependencies." },
-  ],
-  MongoDB: [
-    { questionText: "How does MongoDB primarily store records?", options: ["Documents", "CSV rows only", "Keyed HTML", "Compiled classes"], correctAnswer: 0, explanation: "MongoDB stores BSON documents inside collections." },
-    { questionText: "What is the default unique identifier field in a MongoDB document?", options: ["id", "_key", "_id", "uuid"], correctAnswer: 2, explanation: "MongoDB documents have a unique _id field." },
-    { questionText: "What is a collection?", options: ["A group of documents", "A database user", "An index key", "A network port"], correctAnswer: 0, explanation: "A collection stores related documents." },
-    { questionText: "What is Mongoose?", options: ["An ODM for MongoDB and Node.js", "A SQL database", "A browser API", "A CSS library"], correctAnswer: 0, explanation: "Mongoose provides schemas and modeling tools for MongoDB in Node.js." },
-    { questionText: "What is the purpose of an index?", options: ["Improve query lookup performance", "Encrypt every field", "Replace a collection", "Increase document size"], correctAnswer: 0, explanation: "Indexes can make matching and sorting queries faster." },
-    { questionText: "Which MongoDB operator matches values in an array of candidates?", options: ["$set", "$in", "$push", "$unset"], correctAnswer: 1, explanation: "$in matches a field against any value in a specified array." },
-    { questionText: "What does `findOne()` return when a document matches?", options: ["The first matching document", "Every matching document", "A collection", "An index"], correctAnswer: 0, explanation: "findOne returns one matching document or null." },
-    { questionText: "Which data format is BSON most closely related to?", options: ["JSON", "CSV", "XML", "YAML"], correctAnswer: 0, explanation: "BSON is a binary representation of JSON-like documents." },
-    { questionText: "What is a replica set used for?", options: ["Redundancy and high availability", "Styling documents", "Renaming collections", "Compressing JavaScript"], correctAnswer: 0, explanation: "Replica sets maintain multiple copies for fault tolerance and availability." },
-    { questionText: "What does a Mongoose schema define?", options: ["Document structure and validation", "Network firewall rules", "Frontend routes", "Server hardware"], correctAnswer: 0, explanation: "Schemas describe document fields, types, and validation rules." },
-  ],
-  "General Knowledge": [
-    { questionText: "Which planet is the largest in our solar system?", options: ["Earth", "Jupiter", "Saturn", "Neptune"], correctAnswer: 1, explanation: "Jupiter is the largest planet in the solar system." },
-    { questionText: "What is the capital city of Japan?", options: ["Kyoto", "Osaka", "Tokyo", "Hiroshima"], correctAnswer: 2, explanation: "Tokyo is the capital of Japan." },
-    { questionText: "Which gas do plants absorb during photosynthesis?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], correctAnswer: 2, explanation: "Plants take in carbon dioxide and use it to build sugars during photosynthesis." },
-    { questionText: "How many sides does a hexagon have?", options: ["Five", "Six", "Seven", "Eight"], correctAnswer: 1, explanation: "A hexagon is a six-sided polygon." },
-    { questionText: "Which ocean is the largest by area?", options: ["Atlantic", "Indian", "Arctic", "Pacific"], correctAnswer: 3, explanation: "The Pacific Ocean is the world's largest ocean." },
-    { questionText: "What is the chemical symbol for gold?", options: ["Go", "Gd", "Au", "Ag"], correctAnswer: 2, explanation: "Gold's chemical symbol is Au, from the Latin aurum." },
-    { questionText: "Which instrument measures atmospheric pressure?", options: ["Thermometer", "Barometer", "Hygrometer", "Anemometer"], correctAnswer: 1, explanation: "A barometer measures atmospheric pressure." },
-    { questionText: "In which direction does the Sun rise?", options: ["North", "South", "East", "West"], correctAnswer: 2, explanation: "Earth's rotation makes the Sun appear to rise in the east." },
-    { questionText: "Which is the smallest prime number?", options: ["0", "1", "2", "3"], correctAnswer: 2, explanation: "Two is the smallest prime and the only even prime." },
-    { questionText: "What is the process by which liquid water becomes vapor?", options: ["Condensation", "Evaporation", "Freezing", "Deposition"], correctAnswer: 1, explanation: "Evaporation changes liquid water into water vapor." },
-  ],
+type QuizSeed = {
+  category: string;
+  title: string;
+  description: string;
+  questions: QuestionSeed[];
 };
 
-const difficultyByIndex = ["Easy", "Medium", "Hard"] as const;
-const titleByIndex = ["Foundations", "Core Concepts", "Challenge"] as const;
+const quizSeeds: QuizSeed[] = [
+  {
+    category: "HTML5",
+    title: "HTML5 Essentials",
+    description: "Practice semantic markup, forms, and modern HTML features.",
+    questions: [
+      { questionText: "Which declaration identifies an HTML5 document?", options: ["<!doctype html>", "<html version=\"5\">", "<!html5>", "<doctype version=\"5\">"], correctAnswer: 0, explanation: "The short doctype declaration tells browsers to use standards mode for HTML." },
+      { questionText: "Which element is intended for a group of site navigation links?", options: ["<aside>", "<nav>", "<menuitem>", "<summary>"], correctAnswer: 1, explanation: "The nav element represents a major section of navigation links." },
+      { questionText: "What should meaningful image alternative text describe?", options: ["The image's relevant content or purpose", "The image file size", "The image's CSS dimensions", "The photographer's browser"], correctAnswer: 0, explanation: "Alt text communicates the image's important information to users who cannot see it." },
+      { questionText: "How is a label associated with an input using HTML?", options: ["Match label for to input id", "Match label name to input class", "Put the input id on the form", "Add a title to the fieldset"], correctAnswer: 0, explanation: "A label's for value should match the id of its form control." },
+      { questionText: "Which element represents the primary content of a page?", options: ["<main>", "<footer>", "<head>", "<template>"], correctAnswer: 0, explanation: "The main element contains the page's dominant content, excluding repeated site-wide content." },
+      { questionText: "Which attribute makes a form control mandatory before submission?", options: ["needed", "validate", "required", "mustfill"], correctAnswer: 2, explanation: "The boolean required attribute enables native required-field validation." },
+      { questionText: "Which element declares the document character encoding?", options: ["<meta charset=\"utf-8\">", "<encoding value=\"utf-8\">", "<head lang=\"utf-8\">", "<script charset=\"utf-8\">"], correctAnswer: 0, explanation: "A meta element with charset declares the document's character encoding." },
+      { questionText: "Which element embeds video without requiring a plugin?", options: ["<movie>", "<media>", "<video>", "<embed-video>"], correctAnswer: 2, explanation: "The video element provides native browser support for embedded video." },
+      { questionText: "How can JavaScript read data-user-id=\"42\" from an element?", options: ["element.dataset.userId", "element.data.user-id", "element.attributes.userId", "element.userData.id"], correctAnswer: 0, explanation: "Custom data attributes are exposed through dataset using camel-cased names." },
+      { questionText: "Which statement best describes a section element?", options: ["A thematic grouping of content, usually with a heading", "A generic replacement for every div", "A region that must contain a form", "A hidden metadata container"], correctAnswer: 0, explanation: "Section groups related thematic content and should generally have a heading." },
+    ],
+  },
+  {
+    category: "CSS3",
+    title: "CSS3 Essentials",
+    description: "Test layout, selectors, responsive rules, and modern CSS.",
+    questions: [
+      { questionText: "Which CSS feature applies styles conditionally based on viewport width?", options: ["A media query", "A keyframe", "A font face", "A custom property"], correctAnswer: 0, explanation: "Media queries apply style rules when media features such as viewport width match." },
+      { questionText: "In a flex row, which property distributes items along the main axis?", options: ["align-items", "justify-content", "align-content", "place-self"], correctAnswer: 1, explanation: "For a row flex container, justify-content distributes items along the horizontal main axis." },
+      { questionText: "Which declaration creates a CSS Grid container?", options: ["display: grid", "position: grid", "layout: grid", "grid: display"], correctAnswer: 0, explanation: "Setting display to grid establishes a grid formatting context." },
+      { questionText: "With box-sizing: border-box, what does the declared width include?", options: ["Content only", "Content and padding, but not border", "Content, padding, and border", "Margin only"], correctAnswer: 2, explanation: "Border-box measures the declared size to include content, padding, and border." },
+      { questionText: "Which selector normally has the highest specificity?", options: [".menu", "nav", "#menu", "*"], correctAnswer: 2, explanation: "An ID selector has higher specificity than a class, element, or universal selector." },
+      { questionText: "What is 1rem relative to by default?", options: ["The root element's font size", "The parent element's width", "The viewport height", "The current line height"], correctAnswer: 0, explanation: "The rem unit is relative to the computed font size of the root element." },
+      { questionText: "Which selector targets an element while the pointer is over it?", options: [":focus", "::before", ":hover", ":visited"], correctAnswer: 2, explanation: "The :hover pseudo-class matches an element while it is being pointed at." },
+      { questionText: "How is a CSS custom property named?", options: ["--brand-color", "$brand-color", "@brand-color", "brand_color"], correctAnswer: 0, explanation: "Custom property names begin with two hyphens and are read with var()." },
+      { questionText: "Which positioning mode can stick an element after it reaches a scroll threshold?", options: ["static", "sticky", "absolute", "inherit"], correctAnswer: 1, explanation: "Sticky positioning behaves relatively until its inset threshold is reached." },
+      { questionText: "Which function can provide a flexible grid track with a minimum and maximum?", options: ["minmax()", "flexrange()", "tracksize()", "fitcontent()"], correctAnswer: 0, explanation: "Grid's minmax() function defines a track's minimum and maximum sizing limits." },
+    ],
+  },
+  {
+    category: "JavaScript",
+    title: "JavaScript Essentials",
+    description: "Practice core language features used in interactive web pages.",
+    questions: [
+      { questionText: "Which declaration prevents reassignment of the variable binding?", options: ["let", "var", "const", "static"], correctAnswer: 2, explanation: "A const binding cannot be reassigned, though an object it references may still be mutable." },
+      { questionText: "Which operator compares values without type coercion?", options: ["==", "===", "=", "=>"], correctAnswer: 1, explanation: "Strict equality compares both type and value without coercion." },
+      { questionText: "Which array method returns a new array from callback results?", options: ["forEach()", "map()", "find()", "some()"], correctAnswer: 1, explanation: "map() creates a new array containing the callback result for each element." },
+      { questionText: "What does await do inside an async function?", options: ["Waits for a promise to settle and yields its result", "Creates a new thread", "Converts a value to JSON", "Stops the browser event loop"], correctAnswer: 0, explanation: "await pauses that async function until the promise settles, without blocking the main thread." },
+      { questionText: "Which method converts a JSON string into a JavaScript value?", options: ["JSON.stringify()", "JSON.parse()", "JSON.decode()", "JSON.object()"], correctAnswer: 1, explanation: "JSON.parse() parses valid JSON text into a JavaScript value." },
+      { questionText: "Which method registers a browser event handler?", options: ["addEventListener()", "onEvent()", "listenEvent()", "attachHandler()"], correctAnswer: 0, explanation: "addEventListener registers a callback for a specified event type." },
+      { questionText: "What does optional chaining with ?. do when the left side is nullish?", options: ["Throws a syntax error", "Stops access and returns undefined", "Creates an empty object", "Retries the property lookup"], correctAnswer: 1, explanation: "Optional chaining short-circuits to undefined when the preceding value is null or undefined." },
+      { questionText: "What does Promise.all() do if one input promise rejects?", options: ["Rejects with that failure", "Waits forever", "Ignores all failures", "Converts every result to null"], correctAnswer: 0, explanation: "Promise.all rejects as soon as one of its input promises rejects." },
+      { questionText: "What does typeof null return in JavaScript?", options: ["\"null\"", "\"undefined\"", "\"object\"", "\"boolean\""], correctAnswer: 2, explanation: "For historical compatibility, typeof null returns the string \"object\"." },
+      { questionText: "Which declaration is block-scoped and can be reassigned?", options: ["const", "let", "class", "import"], correctAnswer: 1, explanation: "let creates a block-scoped binding that can be reassigned." },
+    ],
+  },
+  {
+    category: "XML/JSON",
+    title: "XML and JSON Essentials",
+    description: "Check your understanding of structured web data formats.",
+    questions: [
+      { questionText: "How many document elements must a well-formed XML document have?", options: ["Exactly one root element", "At least two root elements", "No root element", "One root for each attribute"], correctAnswer: 0, explanation: "An XML document must have exactly one document element containing the other elements." },
+      { questionText: "Are XML element names case-sensitive?", options: ["No, XML lowercases them", "Yes, opening and closing names must match case", "Only in attributes", "Only when namespaces are used"], correctAnswer: 1, explanation: "XML names are case-sensitive, so start and end tags must match exactly." },
+      { questionText: "Which entity represents the less-than character in XML text?", options: ["&lt;", "&less;", "&#less;", "&<;"], correctAnswer: 0, explanation: "The predefined XML entity &lt; represents the less-than character." },
+      { questionText: "How should an XML attribute value be written?", options: ["Without delimiters", "Inside quotes", "Inside parentheses", "After a semicolon"], correctAnswer: 1, explanation: "XML attribute values must be enclosed in single or double quotes." },
+      { questionText: "How must JSON object property names be quoted?", options: ["With double quotes", "With single quotes only", "Quotes are never allowed", "With backticks"], correctAnswer: 0, explanation: "Standard JSON requires object property names to be strings enclosed in double quotes." },
+      { questionText: "Which syntax is invalid in standard JSON?", options: ["A number", "A boolean", "A trailing comma after the last property", "A string value"], correctAnswer: 2, explanation: "Standard JSON does not allow trailing commas or comments." },
+      { questionText: "Which method parses JSON text?", options: ["JSON.parse()", "JSON.stringify()", "JSON.toObject()", "JSON.read()"], correctAnswer: 0, explanation: "JSON.parse() converts a valid JSON string into a JavaScript value." },
+      { questionText: "Which method serializes a JavaScript value as JSON text?", options: ["JSON.parse()", "JSON.stringify()", "JSON.toStringObject()", "JSON.serializeText()"], correctAnswer: 1, explanation: "JSON.stringify() produces JSON text from a serializable JavaScript value." },
+      { questionText: "Which brackets delimit a JSON array?", options: ["Curly braces {}", "Square brackets []", "Parentheses ()", "Angle brackets <>"], correctAnswer: 1, explanation: "JSON arrays are ordered lists written inside square brackets." },
+      { questionText: "What is the main purpose of an XML namespace?", options: ["Avoid naming conflicts by qualifying element and attribute names", "Compress an XML document", "Turn XML into JavaScript", "Encrypt element text"], correctAnswer: 0, explanation: "Namespaces distinguish names that might otherwise collide across vocabularies." },
+    ],
+  },
+  {
+    category: "AJAX/Fetch",
+    title: "AJAX and Fetch Essentials",
+    description: "Practice asynchronous requests and browser data loading.",
+    questions: [
+      { questionText: "What is a common purpose of AJAX-style requests?", options: ["Exchange data without reloading the whole page", "Compile CSS on the server", "Replace the browser DOM", "Store passwords in the URL"], correctAnswer: 0, explanation: "Asynchronous requests let a page update data without a full navigation." },
+      { questionText: "Which method reads a JSON response body with Fetch?", options: ["response.json()", "response.parseJSON()", "JSON.response()", "fetch.decode()"], correctAnswer: 0, explanation: "Response.json() asynchronously parses a response body as JSON." },
+      { questionText: "Does fetch() reject its promise for an HTTP 404 response by itself?", options: ["Yes, all non-2xx statuses reject", "No, check response.ok or status", "Only when the body is JSON", "Only for GET requests"], correctAnswer: 1, explanation: "Fetch normally resolves for HTTP error statuses; code should check response.ok." },
+      { questionText: "Which response property indicates an HTTP status in the 200-299 range?", options: ["response.ok", "response.valid", "response.successful", "response.done"], correctAnswer: 0, explanation: "Response.ok is true when the status is in the successful 200-299 range." },
+      { questionText: "Which header commonly describes a JSON request body?", options: ["Content-Type: application/json", "Accept-Encoding: json", "Body-Type: json", "Request-Format: text"], correctAnswer: 0, explanation: "Content-Type tells the server that the request body is JSON." },
+      { questionText: "Which browser API helps safely build encoded query parameters?", options: ["URLSearchParams", "HTMLParser", "QueryBuilder", "LocationSearch"], correctAnswer: 0, explanation: "URLSearchParams encodes and manages URL query parameters." },
+      { questionText: "How can a Fetch request be cancelled?", options: ["Pass an AbortController signal", "Call response.stop()", "Set fetch.cancelled = true", "Use clearTimeout on the response"], correctAnswer: 0, explanation: "An AbortController signal can be passed to fetch and aborted later." },
+      { questionText: "What determines whether a browser allows a script to read a cross-origin response?", options: ["The server's CORS response headers", "The page's CSS", "The request's variable names", "The JSON property order"], correctAnswer: 0, explanation: "CORS is enforced by browsers using headers returned by the server." },
+      { questionText: "Which Fetch option selects the HTTP method?", options: ["method", "verb", "action", "requestType"], correctAnswer: 0, explanation: "The RequestInit method option sets a method such as GET or POST." },
+      { questionText: "What does Fetch return immediately when called?", options: ["A Promise for a Response", "The complete JSON object", "An XMLHttpRequest instance", "A DOM element"], correctAnswer: 0, explanation: "fetch() returns a promise that fulfills with a Response when available." },
+    ],
+  },
+  {
+    category: "HTTP/REST",
+    title: "HTTP and REST Essentials",
+    description: "Test web request methods, status codes, and REST concepts.",
+    questions: [
+      { questionText: "Which HTTP method is conventionally used to retrieve a resource?", options: ["GET", "POST", "PATCH", "CONNECT"], correctAnswer: 0, explanation: "GET requests a representation of a resource and is intended to be safe." },
+      { questionText: "Which status code commonly indicates a resource was created?", options: ["200", "201", "301", "404"], correctAnswer: 1, explanation: "201 Created indicates that a request created a resource." },
+      { questionText: "What does HTTP status 404 mean?", options: ["The resource was not found", "The request succeeded", "Authentication is required", "The server is redirecting"], correctAnswer: 0, explanation: "404 Not Found means the server could not find the requested resource." },
+      { questionText: "Which method is generally idempotent when replacing a resource representation?", options: ["PUT", "POST", "CONNECT", "TRACE"], correctAnswer: 0, explanation: "Repeated identical PUT requests have the same intended effect on the target resource." },
+      { questionText: "Which method is commonly used for a partial resource update?", options: ["PATCH", "HEAD", "OPTIONS", "TRACE"], correctAnswer: 0, explanation: "PATCH applies partial modifications to a resource." },
+      { questionText: "Which status code means authentication is missing or invalid?", options: ["401", "403", "409", "500"], correctAnswer: 0, explanation: "401 Unauthorized indicates valid authentication credentials are absent or invalid." },
+      { questionText: "Which status code means the server understood the request but refuses it?", options: ["201", "302", "403", "503"], correctAnswer: 2, explanation: "403 Forbidden means the server understood the request but refuses authorization." },
+      { questionText: "Which header identifies the media type of a response body?", options: ["Content-Type", "Content-Length", "Host", "Cache-Control"], correctAnswer: 0, explanation: "Content-Type communicates the response representation's media type." },
+      { questionText: "What does status 204 indicate?", options: ["Success with no response body", "A permanent redirect", "Invalid request syntax", "A server error"], correctAnswer: 0, explanation: "204 No Content indicates success without a response body." },
+      { questionText: "In REST, what does a URI typically identify?", options: ["A resource", "A JavaScript variable", "A CSS selector", "A browser event"], correctAnswer: 0, explanation: "REST APIs expose resources identified by URIs and manipulated through representations." },
+    ],
+  },
+  {
+    category: "Responsive Web Design",
+    title: "Responsive Web Design Essentials",
+    description: "Practice layouts that adapt to different screens and devices.",
+    questions: [
+      { questionText: "Which viewport declaration helps a page use the device's CSS-pixel width?", options: ["<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<meta name=\"screen\" content=\"responsive\">", "<meta width=\"auto\">", "<viewport scale=\"1\">"], correctAnswer: 0, explanation: "The viewport meta tag helps mobile browsers size the layout viewport to the device width." },
+      { questionText: "What is a media query commonly used for in responsive design?", options: ["Applying styles at matching viewport or device conditions", "Loading database records", "Changing HTML element names", "Encrypting CSS"], correctAnswer: 0, explanation: "Media queries allow styles to adapt to conditions such as viewport width." },
+      { questionText: "What is a mobile-first stylesheet approach?", options: ["Start with small-screen styles and enhance for larger screens", "Hide content on phones", "Use only fixed pixel widths", "Design only for touch input"], correctAnswer: 0, explanation: "Mobile-first starts with a simple narrow layout and adds enhancements at wider breakpoints." },
+      { questionText: "Which image attribute can offer different source files for different viewport resolutions?", options: ["srcset", "usemap", "ismap", "decoding"], correctAnswer: 0, explanation: "srcset lets the browser choose among image candidates based on resolution or sizes." },
+      { questionText: "Which layout systems are designed to create flexible two-dimensional or one-dimensional layouts?", options: ["CSS Grid and Flexbox", "Tables and frames only", "Float and marquee", "Canvas and WebGL"], correctAnswer: 0, explanation: "Grid handles two-dimensional layouts; Flexbox is designed for one-dimensional layouts." },
+      { questionText: "Why are relative units such as rem and percentages useful in responsive layouts?", options: ["They can scale with font or container dimensions", "They prevent all zooming", "They always equal one pixel", "They disable media queries"], correctAnswer: 0, explanation: "Relative units adapt to user font settings, container sizes, or viewport dimensions." },
+      { questionText: "Which CSS Grid pattern creates as many columns as fit while keeping them at least 15rem wide?", options: ["repeat(auto-fit, minmax(15rem, 1fr))", "repeat(15rem, auto-fit)", "grid(1fr, 15rem)", "columns: auto(15rem)"], correctAnswer: 0, explanation: "auto-fit with minmax lets the grid fit flexible columns with a defined minimum." },
+      { questionText: "What is a good reason to choose breakpoints?", options: ["Where the content or layout needs to change", "To match a specific phone model only", "At every possible screen width", "Only at 320 pixels"], correctAnswer: 0, explanation: "Breakpoints should be chosen where the design needs them, rather than for particular devices." },
+      { questionText: "Which approach helps prevent horizontal overflow on small screens?", options: ["Use flexible sizing and constrain wide content", "Set every container to width: 1200px", "Disable the viewport meta tag", "Position all content off-screen"], correctAnswer: 0, explanation: "Fluid constraints and responsive media help content fit narrow viewports." },
+      { questionText: "What does the sizes attribute help a browser determine when used with srcset?", options: ["The intended rendered image size at different conditions", "The image's copyright owner", "The number of image colors", "The document's page count"], correctAnswer: 0, explanation: "sizes describes the image's expected layout width so the browser can select an appropriate srcset candidate." },
+    ],
+  },
+  {
+    category: "Web Accessibility",
+    title: "Web Accessibility Essentials",
+    description: "Learn practical ways to make web experiences usable for everyone.",
+    questions: [
+      { questionText: "What is the most robust way to label a standard form input?", options: ["Use a visible label associated with the input", "Use placeholder text only", "Set a title on the page", "Add an unrelated hidden div"], correctAnswer: 0, explanation: "A programmatically associated visible label gives the control a reliable accessible name." },
+      { questionText: "What should alt text for an informative image provide?", options: ["A concise equivalent for its relevant information", "The word image repeated twice", "Only its filename", "A full description of every pixel"], correctAnswer: 0, explanation: "Alternative text should communicate the image's relevant purpose or information." },
+      { questionText: "Which users benefit from visible keyboard focus indicators?", options: ["People navigating with a keyboard", "Only users with a mouse", "Only search engines", "Users with JavaScript disabled only"], correctAnswer: 0, explanation: "A visible focus indicator helps keyboard users track which control is active." },
+      { questionText: "What is a semantic HTML button useful for?", options: ["It provides built-in keyboard and button behavior", "It automatically validates every form", "It hides the control from assistive technology", "It makes the page responsive"], correctAnswer: 0, explanation: "Native buttons provide expected semantics and keyboard interaction without recreating them." },
+      { questionText: "For WCAG AA, what is the minimum contrast ratio for normal-sized text?", options: ["2:1", "3:1", "4.5:1", "7:1"], correctAnswer: 2, explanation: "WCAG AA requires at least 4.5:1 contrast for normal text, with exceptions for large text." },
+      { questionText: "How should heading levels generally be used?", options: ["Reflect the document's content hierarchy", "Choose levels only for visual size", "Use headings for every paragraph", "Skip levels to make text smaller"], correctAnswer: 0, explanation: "A logical heading hierarchy helps users understand and navigate page structure." },
+      { questionText: "When is aria-label most appropriate?", options: ["When a control needs an accessible name and no suitable visible label exists", "To replace all semantic HTML", "To add instructions to every paragraph", "To hide a button from screen readers"], correctAnswer: 0, explanation: "ARIA can provide a name when necessary, but visible labels and native semantics are preferred." },
+      { questionText: "What should a video provide for spoken dialogue and important sounds?", options: ["Captions", "A larger border", "An autoplay setting", "A decorative poster only"], correctAnswer: 0, explanation: "Captions make audio information available to people who cannot hear the video." },
+      { questionText: "What does a skip link help keyboard users do?", options: ["Move past repeated navigation to the main content", "Skip form validation", "Disable the page title", "Jump to a random link"], correctAnswer: 0, explanation: "A skip link provides a shortcut over repeated content such as site navigation." },
+      { questionText: "Which control is generally easier to use with a keyboard and assistive technology?", options: ["A native HTML button", "A clickable span without keyboard handling", "A div with a pointer cursor only", "An image with no name"], correctAnswer: 0, explanation: "Native controls expose built-in semantics, focus, and keyboard behavior." },
+    ],
+  },
+  {
+    category: "Web Security",
+    title: "Web Security Essentials",
+    description: "Review foundational techniques for protecting web applications.",
+    questions: [
+      { questionText: "How should an application store user passwords?", options: ["As plaintext", "With a purpose-built slow password hash such as bcrypt or Argon2", "Base64-encoded", "In a browser cookie"], correctAnswer: 1, explanation: "Password hashing algorithms such as bcrypt or Argon2 are designed to make guessing expensive." },
+      { questionText: "What is a reliable way to prevent SQL injection in database queries?", options: ["Use parameterized queries", "Concatenate user input into SQL", "Hide the SQL query in JavaScript", "Remove spaces from input"], correctAnswer: 0, explanation: "Parameterized queries keep user data separate from executable SQL syntax." },
+      { questionText: "What helps prevent cross-site scripting when displaying user-provided text?", options: ["Context-appropriate output encoding", "Disabling all form labels", "Putting the text in a URL", "Using a longer database name"], correctAnswer: 0, explanation: "Output encoding ensures untrusted text is treated as data rather than executable markup or script." },
+      { questionText: "What does HTTPS provide for data in transit?", options: ["Encrypted and integrity-protected communication with the server", "Protection from every application bug", "Automatic password hashing", "A guarantee that a site is trustworthy"], correctAnswer: 0, explanation: "HTTPS uses TLS to protect the confidentiality and integrity of data in transit." },
+      { questionText: "Where should production secrets such as database credentials be stored?", options: ["In protected deployment environment variables or a secrets manager", "In a public source file", "In a frontend bundle", "In a query string"], correctAnswer: 0, explanation: "Secrets should be managed outside source code and exposed only to the services that need them." },
+      { questionText: "What does the HttpOnly cookie attribute do?", options: ["Prevents JavaScript from reading the cookie", "Encrypts the database", "Blocks all HTTP requests", "Makes a cookie permanent"], correctAnswer: 0, explanation: "HttpOnly prevents access to the cookie through document.cookie in browser scripts." },
+      { questionText: "What is the principle of least privilege?", options: ["Give each account only the permissions it needs", "Give every user administrator access", "Disable authentication for internal routes", "Share one credential across services"], correctAnswer: 0, explanation: "Least privilege limits the damage that can result from an account or service being compromised." },
+      { questionText: "What is a Content Security Policy primarily used for?", options: ["Restricting which sources can provide certain page resources", "Encrypting all database records", "Replacing HTTPS certificates", "Validating passwords on the server"], correctAnswer: 0, explanation: "CSP lets a site restrict resource sources and can help mitigate some injection attacks." },
+      { questionText: "Why should server-side input validation be performed even when a browser validates a form?", options: ["Clients can be bypassed or modified", "HTML validation is always incorrect", "It makes requests faster", "It automatically encrypts form data"], correctAnswer: 0, explanation: "Client-side checks improve usability, but the server must validate untrusted requests itself." },
+      { questionText: "Which cookie attribute restricts cookies from being sent in many cross-site request contexts?", options: ["SameSite", "Content-Type", "Accept", "Cache-Control"], correctAnswer: 0, explanation: "SameSite controls whether cookies are sent with cross-site requests; None requires Secure." },
+    ],
+  },
+];
+
+const legacyCategories = ["JavaScript", "TypeScript", "React.js", "Node.js", "MongoDB", "General Knowledge"];
+const legacyTitles = legacyCategories.flatMap((category) =>
+  ["Foundations", "Core Concepts", "Challenge"].map((suffix) => `${category} ${suffix}`),
+);
 
 async function seed(): Promise<void> {
   await connectDatabase();
-  let inserted = 0;
-  for (const [category, questions] of Object.entries(categoryQuestions)) {
-    for (let index = 0; index < difficultyByIndex.length; index += 1) {
-      const difficulty = difficultyByIndex[index];
-      const title = `${category} ${titleByIndex[index]}`;
-      const duration = index === 0 ? 10 : index === 1 ? 12 : 15;
-      const quiz = await Quiz.findOneAndUpdate(
-        { title },
-        {
-          $set: {
-            title,
-            description: `Practice ${category} with this ${difficulty.toLowerCase()} 10-question quiz.`,
-            category,
-            difficulty,
-            duration,
-            isActive: true,
-          },
+
+  await Quiz.updateMany({ title: { $in: legacyTitles } }, { $set: { isActive: false } });
+
+  for (const seedQuiz of quizSeeds) {
+    const quiz = await Quiz.findOneAndUpdate(
+      { title: seedQuiz.title },
+      {
+        $set: {
+          title: seedQuiz.title,
+          description: seedQuiz.description,
+          category: seedQuiz.category,
+          difficulty: "Medium",
+          duration: 12,
+          isActive: true,
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true },
-      );
-      if (!quiz) throw new Error(`Could not create or update seed quiz "${title}".`);
-      await Question.deleteMany({ quizId: quiz.id });
-      const savedQuestions = await Question.insertMany(
-        questions.map((question) => ({ ...question, quizId: quiz.id, marks: 1 })),
-      );
-      quiz.questions = savedQuestions.map((question) => question._id);
-      await quiz.save();
-      inserted += 1;
-    }
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+    if (!quiz) throw new Error(`Could not create or update seed quiz "${seedQuiz.title}".`);
+
+    await Question.deleteMany({ quizId: quiz.id });
+    const savedQuestions = await Question.insertMany(
+      seedQuiz.questions.map((question) => ({ ...question, quizId: quiz.id, marks: 1 })),
+    );
+    quiz.questions = savedQuestions.map((question) => question._id);
+    await quiz.save();
   }
-  console.info(`Seeded ${inserted} quizzes across ${Object.keys(categoryQuestions).length} categories.`);
+
+  console.info(`Seeded ${quizSeeds.length} topic quizzes with 10 questions each.`);
   await mongoose.disconnect();
 }
 
